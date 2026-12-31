@@ -1,5 +1,5 @@
 # Wiggly Lyrics
-Song in, hand-doodled lyric video out (1080x1920 MP4). Your AI writes the gags and draws each scene as shapes; code does the rest. No image or video model is used.
+Song in, animated lyric video out (1080x1920 MP4). Your AI writes the story and draws each scene as shapes; code does the rest. No image or video model is used.
 
 ## Run it
 Needs Python 3.12+ and [ffmpeg](https://ffmpeg.org/download.html).
@@ -9,6 +9,8 @@ Needs Python 3.12+ and [ffmpeg](https://ffmpeg.org/download.html).
     .venv/bin/python app.py                        # Windows: .venv\Scripts\python
 
 Open http://127.0.0.1:8765
+
+On Linux the poster look also needs `sudo apt install libegl1 libgl1`.
 
 ## Your AI
 | Choice | Setup |
@@ -33,10 +35,13 @@ Use audio you own or have licensed. The app does not download from YouTube: its 
 `app.py` server, `index.html` page, `artist.py` AI prompt, providers and checks, `plan.py` lyrics to scenes, `wiggly.py` renderer (styles and palettes are at the top), `demo/` original example.
 Without the app: `python wiggly.py demo/project.json out.mp4`
 
-## Poster engine (new, not in the app yet)
-A second look: painted poster scenes, sign-painter lettering, movement on the beat.
+## Two looks
+**Poster** (default): painted scenes, sign-painter lettering, movement on the beat. The agent plans a story, sketches each scene, looks at the rendered picture and redraws it. "How hard should it try?" sets how many redraws: more looks better, takes longer and uses more of your AI allowance.
+**Doodles** (wiggly, chalk, notebook, zine, night): the quicker first engine, drawn in one go.
+
+The beat finder assumes a steady tempo; songs that speed up or slow down will drift.
 - `kit.py` brushes, characters, cloth, lettering and print finish; `studio.py` draws JSON scenes, finds the beat and renders the MP4.
 - `director.py` is the agent: it plans the film, sketches each scene, looks at the rendered picture, redraws it, then picks the best version.
-- Render a finished project: `python studio.py project.json out.mp4`. On Linux, skia needs `libegl1` and `libgl1`.
+- Without the app: `python studio.py project.json out.mp4`.
 
 Fonts: Patrick Hand, Kalam and Permanent Marker (licences in `fonts/`), Yatra One (`LICENSE-yatra-one.txt`).

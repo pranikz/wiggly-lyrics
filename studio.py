@@ -1,6 +1,6 @@
 """Poster engine: draws agent-written JSON scenes with the kit, animates them on the beat, sets the lyrics, renders the MP4."""
 import json, os, subprocess, tempfile, wave
-from multiprocessing import Pool
+from multiprocessing import get_context
 from pathlib import Path
 from kit import *
 PALETTES={  # each: bg colours, accents. Names stay fixed so any scene can be recoloured
@@ -11,7 +11,7 @@ PALETTES={  # each: bg colours, accents. Names stay fixed so any scene can be re
 NAMES=list(PALETTES["bazaar"])
 class Scene:
     """Draws one scene. pal maps colour names to hex."""
-    def __init__(s,spec,pal): s.spec,s.pal=spec,PALETTES.get(pal,PALETTES["bazaar"])
+    def __init__(s,spec,pal): s.left=4000; s.spec,s.pal=spec,PALETTES.get(pal,PALETTES["bazaar"])
     def k(s,name):
         if name not in s.pal: raise ValueError(f"unknown colour {name!r}; use one of {NAMES}")
         return s.pal[name]
@@ -19,12 +19,15 @@ class Scene:
     def layers(s,c,L,t,b,depth):
         if depth>5: raise ValueError("groups nested too deep")
         for i,l in enumerate(L):
-            l=dict(l); kind=l.pop("do",None); mv=l.pop("move",[]); fn=getattr(s,"d_"+str(kind),None)
+            s.spend(1); l=dict(l); kind=l.pop("do",None); mv=l.pop("move",[]); fn=getattr(s,"d_"+str(kind),None)
             if not fn: raise ValueError(f"layer {i}: unknown do {kind!r}")
             c.save()
             try: s.move(c,mv if isinstance(mv,list) else [mv],t,b,l); fn(c,t,b,depth=depth,**l) if kind in("group","repeat") else fn(c,t,b,**l)
             except TypeError as e: raise ValueError(f"layer {i} ({kind}): {e}")
             finally: c.restore()
+    def spend(s,n):
+        s.left-=n                                                  # stops a runaway drawing from freezing the app
+        if s.left<0: raise ValueError("scene is too heavy: use fewer repeats or a coarser pattern")
     def move(s,c,mv,t,b,l):
         for m in mv:
             a=float(m.get("amt",8)); n=max(.25,float(m.get("beats",2))); q=2*pi*(b/n+float(m.get("delay",0))); px,py=m.get("pivot") or (l.get("x",270),l.get("y",700)); ty=m["type"]
@@ -70,6 +73,7 @@ class Scene:
         if pattern:
             c.save(); c.clipPath(p,True); h=s.k(pattern.get("color","cream")); g=max(10,float(pattern.get("gap",22))); r=p.getBounds(); y=r.top(); j=0; z=float(pattern.get("size",4))
             while y<r.bottom()+g:
+                s.spend(.1 if pattern.get("type")=="stripes" else max(.1,r.width()/g*.02))
                 if pattern.get("type")=="stripes": stroke(c,h,sm([(r.left()-9,y),((r.left()+r.right())/2,y+5),(r.right()+9,y)]),z)
                 else:
                     x=r.left()+(g/2 if j%2 else 0)
@@ -113,11 +117,17 @@ def card(c,pal,i,tx,a,t):
     R=215+18*math.exp(-a*9); fill(c,bg,oval(270,480,R-22,R-22)); [fill(c,ac,oval(270+R*cos(2*pi*k/24-t*.5),480+R*sin(2*pi*k/24-t*.5),9,9)) for k in range(24)]
     bb=lambda z:fnt("yatra-one",z).getbbox(tx); size=next((z for z in range(330,20,-4) if bb(z)[2]-bb(z)[0]<440 and bb(z)[3]-bb(z)[1]<330),20); put(c,word(tx,size,fg,sh),270,480,pop(a),(-5,4,-3)[i%3])
 
+BLANK={"bg":"teal","layers":[{"do":"rays"},{"do":"stars"}]}         # shown until the agent has drawn the scene
+@functools.lru_cache(None)
+def _glyphs(): return set(__import__("fontTools.ttLib",fromlist=["TTFont"]).TTFont(str(HERE/"yatra-one.ttf")).getBestCmap())
+def unreadable(text):
+    """letters the poster font cannot draw"""
+    return sorted({ch for ch in text if not ch.isspace() and ord(ch) not in _glyphs()})
 def beat_of(path):
     """tempo and first beat, from the drums"""
     raw=subprocess.run(["ffmpeg","-v","error","-i",str(path),"-ac","1","-ar","11025","-f","s16le","-"],capture_output=True,check=True).stdout; x=np.frombuffer(raw,"<i2")/32768; H_=64
     if len(x)<11025*4: return 120.,0.
-    F=np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x,512)[::H_]*np.hanning(512),axis=1)); low=np.log1p(60*F[:,:9]).sum(1); o=np.maximum(low[3:]-low[:-3],0); fps=11025/H_; dur=len(o)/fps; best=(-1,120.,0.)
+    V=np.lib.stride_tricks.sliding_window_view(x,512)[::H_]; low=np.concatenate([np.log1p(60*np.abs(np.fft.rfft(V[i:i+4096]*np.hanning(512),axis=1))[:,:9]).sum(1) for i in range(0,len(V),4096)]); o=np.maximum(low[3:]-low[:-3],0); fps=11025/H_; dur=len(o)/fps; best=(-1,120.,0.)
     for step,rng in ((.25,np.arange(80,160,.25)),(.02,None)):
         for bpm in (rng if rng is not None else np.arange(best[1]-.3,best[1]+.3,step)):
             p=60/bpm; ph=np.arange(0,p,.012); g=np.arange(int(dur/p)-1)*p; v=np.interp((ph[:,None]+g).ravel(),np.arange(len(o))/fps,o).reshape(len(ph),-1).mean(1); j=int(v.argmax())
@@ -130,12 +140,12 @@ class Video:
     def draw(s,T):
         n=max([i for i,q in enumerate(s.sc) if q["words"][0]["start"]<=T] or [0]); q=s.sc[n]; t=max(0,T-(q["words"][0]["start"] if n else 0)); b=(T-s.b0)/s.B; sf=skia.Surface(W,H); c=sf.getCanvas(); st=[w["start"] for w in q["words"]]
         if q["type"]=="cards": i=max([k for k,z in enumerate(st) if z<=T] or [0]); card(c,s.pal,i+n,q["words"][i]["text"],T-st[i],T)
-        else: Scene(q["poster"],s.pal).draw(c,int(t*12)/12,int(b*s.B*12)/12/s.B); lyrics(c,q["poster"],s.pal,[w["text"] for w in q["words"]],T,b,st)
+        else: spec=q.get("poster") or BLANK; Scene(spec,s.pal).draw(c,int(t*12)/12,int(b*s.B*12)/12/s.B); lyrics(c,spec,s.pal,[w["text"] for w in q["words"]],T,b,st)
         return sf.toarray(colorType=skia.kRGBA_8888_ColorType)[:,:,:3]
     def frame(s,T): return Image.fromarray(finish(s.draw(T),T))
     def render(s,out,progress=lambda f:None):
         a=s.dir/s.p["audio"]; dur=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(a)])); N=math.ceil(dur*FPS); k=max(1,min(4,os.cpu_count() or 1)); size=48
-        with tempfile.TemporaryDirectory() as d, Pool(k) as P:
+        with tempfile.TemporaryDirectory() as d, get_context("spawn").Pool(k) as P:            # fresh workers: safe to start from the app's threads
             J=[(s.path,f"{d}/{i:05d}.mp4",f,min(N,f+size)) for i,f in enumerate(range(0,N,size))]
             for i,_ in enumerate(P.imap_unordered(_part,J)): progress((i+1)/len(J)*.97)
             l=Path(d)/"l.txt"; l.write_text("".join(f"file '{Path(j[1]).as_posix()}'\n" for j in J)); subprocess.check_call(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",str(l),"-i",str(a),"-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(out)])

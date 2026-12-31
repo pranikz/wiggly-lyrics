@@ -92,21 +92,21 @@ Return only {{"score": 1-10 for the picture as it is now, "problems": [short con
             r=call(q,[jpg(hist[-1][2])]); hist[-1]=(r.get("score",0),*hist[-1][1:]); hist[-1][1]["_notes"]=r.get("problems",[])
             if not r.get("scene"): break
             hist.append((0,r["scene"],test(r["scene"],pal,words)))
-        except ValueError: break                                   # keep the last drawing that worked
+        except (ValueError,ArtistError): break                      # keep the last drawing that worked
     best=len(hist)-1
     if len(hist)>1:                                                # final pick, side by side, so a "fix" can never make it worse
         w=Image.new("RGB",(1080,640*len(hist))); [w.paste(h[2],(0,640*i)) for i,h in enumerate(hist)]
         try: best=min(max(int(call(f"Each row is one version of the same scene (row 0 at the top), three moments each. {brief}\nWhich row is the best poster: clearest, best drawn, funniest? Return only {{\"best\": row number}}",[jpg(w)])["best"]),0),len(hist)-1)
-        except (ValueError,KeyError,TypeError): pass
+        except (ValueError,KeyError,TypeError,ArtistError): pass
     out=hist[best][1]; out.pop("_notes",None); return out,[(h[0],h[2]) for h in hist],best
 
-def paint(project,provider,o,humour="desi",taste="",only=None,note="",progress=lambda f,m:None,keep=None):
+def paint(project,provider,o,humour="desi",taste="",only=None,note="",progress=lambda f,m:None,keep=None,looks=2):
     pal=project.setdefault("poster_palette","bazaar"); sc=project["scenes"]; todo=[i for i,s in enumerate(sc) if s["type"]=="verse" and (only is None or i in only)]
     if only is None:
         progress(.02,"Planning the film")
         p=json.dumps({"humour":HUMOUR.get(humour,""),"user_taste":taste,"scenes":[{"index":i,"words":[w["text"] for w in sc[i]["words"]]} for i in todo]},ensure_ascii=False)
         for k in range(3):
-            try: d=obj(ask(provider,"You are the director of a short animated lyric film that looks like bold printed posters. An artist will draw your plan with this kit:\n"+KIT+"\n\n"+CRAFT,p+"""\nPlan every scene. Invent one running gag or tiny story across all of them, starting from what the lyrics mean. Every scene needs a different background colour, camera distance and composition. Return only {"story": str, "cast": "recurring characters with fixed outfit colours", "scenes": [{"index": n, "idea": the gag, "composition": what is where, camera, focal point, "bg": colour, "motion": what moves on the beat}]}""",o)); P={q["index"]:q for q in d["scenes"]}; assert all(i in P for i in todo); break
+            try: d=obj(ask(provider,"You are the director of a short animated lyric film that looks like bold printed posters. An artist will draw your plan with this kit:\n"+KIT+"\n\n"+CRAFT,p+"""\nPlan every scene. Invent one running gag or tiny story across all of them, starting from what the lyrics mean. Every scene needs a different background colour, camera distance and composition. Return only {"story": str, "cast": "recurring characters with fixed outfit colours", "scenes": [{"index": n, "idea": the gag, "composition": what is where, camera, focal point, "bg": colour, "motion": what moves on the beat}]}""",o)); P={int(q["index"]):q for q in d["scenes"]}; assert all(i in P for i in todo); break
             except (ValueError,KeyError,AssertionError,TypeError):
                 if k==2: raise ArtistError("the agent could not plan this song; try again")
         project["story"],project["cast"]=str(d.get("story"))[:800],str(d.get("cast"))[:600]
@@ -114,10 +114,14 @@ def paint(project,provider,o,humour="desi",taste="",only=None,note="",progress=l
     done=[0]
     def one(i):
         plan={**sc[i].get("plan",{}),"cast":project.get("cast",""),"story":project.get("story",""),"humour":HUMOUR.get(humour,"")}; say=lambda m:progress(.1+.9*done[0]/len(todo),f"Scene {i+1}: {m} ({done[0]} of {len(todo)} finished)"); say("sketching")
-        r=draw_scene(provider,o,pal,plan,[w["text"] for w in sc[i]["words"]],say,note,sc[i].get("poster") if only is not None else None); done[0]+=1; say("done"); return i,r
+        r=draw_scene(provider,o,pal,plan,[w["text"] for w in sc[i]["words"]],say,note,sc[i].get("poster") if only is not None else None,looks); done[0]+=1; say("done"); return i,r
+    failed={}
     with ThreadPoolExecutor(6) as ex:
-        for f in as_completed([ex.submit(one,i) for i in todo]):   # hand over each scene as soon as it is done
-            i,(spec,hist,best)=f.result()
-            sc[i]["poster"]=spec; sc[i]["idea"]=str(spec.get("idea") or sc[i].get("idea",""))[:300]
+        jobs={ex.submit(one,i):i for i in todo}
+        for f in as_completed(jobs):   # hand over each scene as soon as it is done
+            try: i,(spec,hist,best)=f.result()
+            except ArtistError as e: failed[jobs[f]]=str(e); continue     # one bad scene must not lose the others
+            sc[i]["poster"]=spec; sc[i]["looks"]=len(hist)-1; sc[i]["idea"]=str(spec.get("idea") or sc[i].get("idea",""))[:300]
             if keep: keep(i,hist,best)
+    if failed: raise ArtistError(f"{len(todo)-len(failed)} of {len(todo)} scenes drawn. Press Redo scene on: {', '.join(str(i+1) for i in sorted(failed))}. Reason: {failed[min(failed)][:300]}")
     progress(1,"Art finished")

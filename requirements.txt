@@ -2,3 +2,4 @@ pillow>=11
 numpy
 anthropic
 skia-python>=138
+fonttools

@@ -134,7 +134,7 @@ def lay(rows,box=(44,54,496,440),gap=14):
     x0,y0,x1,y1=box; out=[]; R=[]
     for r in rows:
         w=lambda s:sum(fnt("yatra-one",s).getbbox(t)[2]-fnt("yatra-one",s).getbbox(t)[0] for t in r)+(len(r)-1)*s*.28
-        s=next(s for s in range(128,20,-2) if w(s)<=x1-x0); s=min(s,118 if len(r)==1 and len(r[0])<9 else 128); bb=[fnt("yatra-one",s).getbbox(t) for t in r]; R.append((r,s,w(s),min(b[1] for b in bb),max(b[3] for b in bb)))
+        s=next((s for s in range(128,14,-2) if w(s)<=x1-x0),14); s=min(s,118 if len(r)==1 and len(r[0])<9 else 128); bb=[fnt("yatra-one",s).getbbox(t) for t in r]; R.append((r,s,w(s),min(b[1] for b in bb),max(b[3] for b in bb)))
     k=min(1,(y1-y0-14*(len(R)-1))/sum(q[4]-q[3] for q in R)); y=y0
     for r,s,_,_,_ in R:
         s=int(s*k); F=fnt("yatra-one",s); bb=[F.getbbox(t) for t in r]; tot=sum(b[2]-b[0] for b in bb)+(len(r)-1)*s*.3; x=(x0+x1-tot)/2; top=min(b[1] for b in bb); h=max(b[3] for b in bb)-top

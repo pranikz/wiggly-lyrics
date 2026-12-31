@@ -109,7 +109,7 @@ def openai_key(system, prompt, o):
 def gemini_key(system, prompt, o):
     if not o.get("model"): raise ArtistError("pick a Gemini model first (press Load models)")
     r = _http(f"https://generativelanguage.googleapis.com/v1beta/models/{re.sub(r'[^\w.-]', '', o['model'])}:generateContent", {"x-goog-api-key": o.get("key", "")},
-              {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}})
+              {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": prompt if isinstance(prompt, list) else [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}})
     try: return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"] if not p.get("thought"))
     except (KeyError, IndexError): raise ArtistError("Gemini returned no answer (it may have blocked these lyrics)")
 

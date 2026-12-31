@@ -1,0 +1,765 @@
+{
+ "audio": "song.wav",
+ "style": "wiggly",
+ "palette": "classic",
+ "humour": "desi",
+ "taste": "",
+ "scenes": [
+  {
+   "type": "verse",
+   "words": [
+    {
+     "text": "Subah",
+     "start": 0
+    },
+    {
+     "text": "uthke",
+     "start": 0.5
+    },
+    {
+     "text": "मैंने",
+     "start": 1.0
+    },
+    {
+     "text": "chai",
+     "start": 1.5,
+     "hl": "orange"
+    },
+    {
+     "text": "banayi",
+     "start": 2.0
+    },
+    {
+     "text": "Tune",
+     "start": 3.0,
+     "br": true
+    },
+    {
+     "text": "aake",
+     "start": 3.25
+    }
+   ],
+   "idea": "He gazes at his glowing morning chai like a holy treasure while she sneaks a super-long straw into it",
+   "art": [
+    {
+     "do": "rays",
+     "x": 147,
+     "y": 277,
+     "r1": 25,
+     "r2": 35,
+     "n": 12,
+     "color": "yellow"
+    },
+    {
+     "do": "person",
+     "x": 78,
+     "y": 285,
+     "scale": 1,
+     "hair": "short",
+     "shirt": "orange",
+     "pants": "blue",
+     "face": "love",
+     "look": 1,
+     "left": [
+      235,
+      320
+     ],
+     "right": [
+      20,
+      60
+     ]
+    },
+    {
+     "do": "person",
+     "x": 214,
+     "y": 285,
+     "scale": 1,
+     "hair": "long",
+     "shirt": "maroon",
+     "pants": "teal",
+     "face": "smug",
+     "look": -1,
+     "left": [
+      255,
+      275
+     ],
+     "right": [
+      305,
+      220
+     ]
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       204,
+       298
+      ],
+      [
+       188,
+       270
+      ],
+      [
+       174,
+       248
+      ],
+      [
+       160,
+       250
+      ],
+      [
+       150,
+       272
+      ]
+     ],
+     "color": "pink",
+     "w": 5
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       132,
+       265
+      ],
+      [
+       162,
+       265
+      ],
+      [
+       158,
+       292
+      ],
+      [
+       136,
+       292
+      ]
+     ],
+     "fill": "red"
+    },
+    {
+     "do": "oval",
+     "x": 147,
+     "y": 265,
+     "rx": 15,
+     "ry": 4,
+     "fill": "brown"
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       138,
+       256
+      ],
+      [
+       134,
+       248
+      ],
+      [
+       140,
+       241
+      ],
+      [
+       136,
+       232
+      ]
+     ],
+     "color": "ink",
+     "w": 2
+    },
+    {
+     "do": "text",
+     "x": 212,
+     "y": 236,
+     "t": "hehe...",
+     "size": 18,
+     "color": "maroon"
+    }
+   ]
+  },
+  {
+   "type": "verse",
+   "words": [
+    {
+     "text": "सारी",
+     "start": 4.0
+    },
+    {
+     "text": "ki",
+     "start": 4.5
+    },
+    {
+     "text": "सारी",
+     "start": 5.0
+    },
+    {
+     "text": "pee",
+     "start": 5.5
+    },
+    {
+     "text": "li",
+     "start": 6.0
+    },
+    {
+     "text": "YAAR!",
+     "start": 6.5,
+     "hl": "orange"
+    }
+   ],
+   "idea": "A fat smug cat slurps his chai through a straw, belly round and full, while he throws his arms up in filmi despair",
+   "art": [
+    {
+     "do": "person",
+     "x": 72,
+     "y": 282,
+     "scale": 1,
+     "hair": "short",
+     "shirt": "orange",
+     "pants": "blue",
+     "face": "shock",
+     "look": 1,
+     "left": [
+      120,
+      80
+     ],
+     "right": [
+      60,
+      100
+     ]
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       222,
+       425
+      ],
+      [
+       244,
+       410
+      ],
+      [
+       240,
+       380
+      ],
+      [
+       246,
+       362
+      ]
+     ],
+     "color": "orange",
+     "w": 9
+    },
+    {
+     "do": "oval",
+     "x": 188,
+     "y": 395,
+     "rx": 42,
+     "ry": 48,
+     "fill": "orange"
+    },
+    {
+     "do": "oval",
+     "x": 188,
+     "y": 404,
+     "rx": 27,
+     "ry": 32,
+     "fill": "paper"
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       160,
+       318
+      ],
+      [
+       163,
+       284
+      ],
+      [
+       184,
+       304
+      ]
+     ],
+     "fill": "orange"
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       194,
+       304
+      ],
+      [
+       215,
+       284
+      ],
+      [
+       218,
+       318
+      ]
+     ],
+     "fill": "orange"
+    },
+    {
+     "do": "oval",
+     "x": 189,
+     "y": 326,
+     "rx": 33,
+     "ry": 27,
+     "fill": "orange"
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       170,
+       322
+      ],
+      [
+       177,
+       316
+      ],
+      [
+       184,
+       322
+      ]
+     ],
+     "color": "ink",
+     "w": 3
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       195,
+       322
+      ],
+      [
+       202,
+       316
+      ],
+      [
+       209,
+       322
+      ]
+     ],
+     "color": "ink",
+     "w": 3
+    },
+    {
+     "do": "oval",
+     "x": 189,
+     "y": 331,
+     "rx": 4,
+     "ry": 3,
+     "fill": "pink"
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       134,
+       366
+      ],
+      [
+       164,
+       366
+      ],
+      [
+       160,
+       396
+      ],
+      [
+       138,
+       396
+      ]
+     ],
+     "fill": "teal"
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       150,
+       368
+      ],
+      [
+       153,
+       346
+      ],
+      [
+       168,
+       340
+      ],
+      [
+       185,
+       339
+      ]
+     ],
+     "color": "red",
+     "w": 4
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       196,
+       372
+      ],
+      [
+       180,
+       384
+      ],
+      [
+       161,
+       384
+      ]
+     ],
+     "color": "orange",
+     "w": 11
+    },
+    {
+     "do": "text",
+     "x": 190,
+     "y": 245,
+     "t": "SLURRRP",
+     "size": 22,
+     "color": "maroon",
+     "loud": true
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "words": [
+    {
+     "text": "ओ",
+     "start": 8.0
+    },
+    {
+     "text": "meri",
+     "start": 8.5
+    },
+    {
+     "text": "chai",
+     "start": 9.0
+    },
+    {
+     "text": "चोर",
+     "start": 9.5
+    },
+    {
+     "text": "thodi",
+     "start": 10.0,
+     "br": true
+    },
+    {
+     "text": "si",
+     "start": 10.5
+    },
+    {
+     "text": "और!",
+     "start": 11.0
+    }
+   ]
+  },
+  {
+   "type": "verse",
+   "words": [
+    {
+     "text": "Biscuit",
+     "start": 12.0,
+     "hl": "orange"
+    },
+    {
+     "text": "bhi",
+     "start": 12.5
+    },
+    {
+     "text": "gaya",
+     "start": 13.0
+    },
+    {
+     "text": "दिल",
+     "start": 14.0,
+     "br": true,
+     "hl": "pink"
+    },
+    {
+     "text": "bhi",
+     "start": 14.5
+    },
+    {
+     "text": "LE",
+     "start": 15.0
+    },
+    {
+     "text": "gaya",
+     "start": 15.5
+    }
+   ],
+   "idea": "She escapes in an auto-rickshaw with his biscuit and heart on the roof, leaving a heart-shaped hole in his chest",
+   "art": [
+    {
+     "do": "person",
+     "x": 52,
+     "y": 285,
+     "scale": 0.95,
+     "hair": "short",
+     "shirt": "orange",
+     "pants": "blue",
+     "face": "sad",
+     "look": 1,
+     "left": [
+      140,
+      75
+     ],
+     "right": [
+      340,
+      20
+     ]
+    },
+    {
+     "do": "heart",
+     "x": 52,
+     "y": 345,
+     "r": 11,
+     "fill": "paper"
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       146,
+       304
+      ],
+      [
+       226,
+       304
+      ],
+      [
+       242,
+       372
+      ],
+      [
+       142,
+       372
+      ]
+     ],
+     "fill": "paper",
+     "outline": "ink",
+     "w": 3
+    },
+    {
+     "do": "person",
+     "x": 188,
+     "y": 337,
+     "scale": 0.8,
+     "hair": "long",
+     "shirt": "maroon",
+     "pants": "teal",
+     "face": "smug",
+     "look": -1,
+     "legs": false,
+     "left": [
+      255,
+      275
+     ],
+     "right": [
+      285,
+      265
+     ]
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       140,
+       370
+      ],
+      [
+       240,
+       370
+      ],
+      [
+       248,
+       392
+      ],
+      [
+       246,
+       418
+      ],
+      [
+       140,
+       418
+      ]
+     ],
+     "fill": "green",
+     "outline": "ink",
+     "w": 3
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       146,
+       292
+      ],
+      [
+       224,
+       292
+      ],
+      [
+       234,
+       309
+      ],
+      [
+       138,
+       309
+      ]
+     ],
+     "fill": "yellow",
+     "outline": "ink",
+     "w": 3
+    },
+    {
+     "do": "oval",
+     "x": 164,
+     "y": 421,
+     "rx": 16,
+     "ry": 16,
+     "fill": "ink"
+    },
+    {
+     "do": "oval",
+     "x": 226,
+     "y": 421,
+     "rx": 16,
+     "ry": 16,
+     "fill": "ink"
+    },
+    {
+     "do": "oval",
+     "x": 240,
+     "y": 387,
+     "rx": 6,
+     "ry": 7,
+     "fill": "yellow"
+    },
+    {
+     "do": "heart",
+     "x": 166,
+     "y": 271,
+     "r": 18,
+     "fill": "red"
+    },
+    {
+     "do": "poly",
+     "pts": [
+      [
+       190,
+       256
+      ],
+      [
+       232,
+       256
+      ],
+      [
+       232,
+       291
+      ],
+      [
+       190,
+       291
+      ]
+     ],
+     "fill": "orange",
+     "outline": "brown",
+     "w": 3
+    },
+    {
+     "do": "text",
+     "x": 211,
+     "y": 274,
+     "t": "• • •",
+     "size": 16,
+     "color": "brown"
+    },
+    {
+     "do": "text",
+     "x": 205,
+     "y": 236,
+     "t": "TATA!",
+     "size": 23,
+     "color": "maroon",
+     "loud": true
+    },
+    {
+     "do": "curve",
+     "pts": [
+      [
+       132,
+       428
+      ],
+      [
+       122,
+       420
+      ],
+      [
+       112,
+       430
+      ],
+      [
+       102,
+       422
+      ],
+      [
+       92,
+       432
+      ]
+     ],
+     "color": "ink",
+     "w": 3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "words": [
+    {
+     "text": "ओ",
+     "start": 16.0
+    },
+    {
+     "text": "meri",
+     "start": 16.5
+    },
+    {
+     "text": "chai",
+     "start": 17.0
+    },
+    {
+     "text": "चोर",
+     "start": 17.5
+    },
+    {
+     "text": "thodi",
+     "start": 18.0,
+     "br": true
+    },
+    {
+     "text": "si",
+     "start": 18.5
+    },
+    {
+     "text": "और!",
+     "start": 19.0
+    }
+   ]
+  }
+ ],
+ "cast": "Chai Boy: short hair, orange shirt, blue pants, very dramatic about his chai. Chai Chor: long hair, maroon shirt, teal pants, always smug."
+}

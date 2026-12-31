@@ -1,6 +1,6 @@
 """The agent that draws: plans the film, sketches each scene, LOOKS at the rendered picture, and redraws until it is good."""
 import base64, json, subprocess, shutil, tempfile, os
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from io import BytesIO
 from PIL import Image
 import artist, studio
@@ -115,8 +115,9 @@ def paint(project,provider,o,humour="desi",taste="",only=None,note="",progress=l
     def one(i):
         plan={**sc[i].get("plan",{}),"cast":project.get("cast",""),"story":project.get("story",""),"humour":HUMOUR.get(humour,"")}; say=lambda m:progress(.1+.9*done[0]/len(todo),f"Scene {i+1}: {m} ({done[0]} of {len(todo)} finished)"); say("sketching")
         r=draw_scene(provider,o,pal,plan,[w["text"] for w in sc[i]["words"]],say,note,sc[i].get("poster") if only is not None else None); done[0]+=1; say("done"); return i,r
-    with ThreadPoolExecutor(3) as ex:
-        for i,(spec,hist,best) in ex.map(one,todo):
+    with ThreadPoolExecutor(6) as ex:
+        for f in as_completed([ex.submit(one,i) for i in todo]):   # hand over each scene as soon as it is done
+            i,(spec,hist,best)=f.result()
             sc[i]["poster"]=spec; sc[i]["idea"]=str(spec.get("idea") or sc[i].get("idea",""))[:300]
             if keep: keep(i,hist,best)
     progress(1,"Art finished")
